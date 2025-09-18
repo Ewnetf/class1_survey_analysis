@@ -1,0 +1,162 @@
+---
+title: "analyisis_code"
+author: "Ewnet Azerefegne"
+date: "2025-08-28"
+output: html_document
+---
+
+1. Import class one survey data from our Github site (https://github.com/kijohnson/Advanced-Data-Analysis) (The dataset is called ‘Class 1 Survey Fall 2025 2.csv’), calling the R dataframe that you create C1survey.
+
+
+
+```{r}
+library(readr)
+
+Class_1_Survey_Fall_2025_2 <- read_csv("C:/Users/ewnet/OneDrive - Washington University in St. Louis/Desktop/class1_survey_analysis/class1_survey.csv")
+
+View(Class_1_Survey_Fall_2025_2)
+```
+
+
+```{r}
+Class_1_Survey <-
+ read_csv(
+   "https://github.com/kijohnson/Advanced-Data-Analysis/raw/refs/heads/main/Class%201%20Survey%20Fall%202025%202.csv"
+   )
+```
+
+
+2. Determine: a. the number of observations (i.e. the number of people who filled out the survey) and b. the number of variables in the dataframe.
+```{r}
+nrow(Class_1_Survey) #number of observations
+ncol(Class_1_Survey) #number of variables
+```
+
+
+
+3. a. Rename the column variables to something shorter and that is descriptive of what the variable is about (for example like_dogs for the ‘Do you like dogs?’ question variable) and b. Display that they are renamed. Hints: You can use either the rename_with function or the names function. The list of names for time is:
+“id”, “like_cats”, “like_dogs”, “have_desert”, “slogan”, “fav_day”, “larkORowl”, “fav_food”, “fav_drink”, “fav_season”, “fav_month”, “hobby”, “program”, “specialization”, “stat_software”, “R_exp”, “coding_comfort”, “coding_length”, “top_three”, “public_health_interest”, “fav_num”, “bday”, “bmonth”, “country”, “state”, “city”, “highest_educ_level”
+
+
+
+```{r}
+names(Class_1_Survey) <- c(
+  "id", "like_cats", "like_dogs", "have_desert", "slogan", "fav_day",
+  "larkORowl", "fav_food", "fav_drink", "fav_season", "fav_month",
+  "hobby", "program", "specialization", "stat_software", "R_exp",
+  "coding_comfort", "coding_length", "top_three", "public_health_interest",
+  "fav_num", "bday", "bmonth", "country", "state", "city",
+  "highest_educ_level"
+)
+colnames(Class_1_Survey)
+names(Class_1_Survey)
+
+```
+
+
+4. Write code to determine and display the number of factor, integer, numerical, and character variables there are in the C1survey dataset. Suggestion: Try to ask ChatGPT for a solution if you are unsure. There is a really short answer to this but we want to see what students come up with!
+
+```{r}
+var_classes <- sapply(Class_1_Survey, class) # Get the class of each column
+var_classes # Display the classes
+table(var_classes) # Count how many are of each type
+```
+
+
+5. a. Using code, check the bday and bmonth variables for any unusual or missing values (hint: use table function). If you find any, b. describe what you will do with the unusual values in a comment before or immediately following the code that does it, and c. after you have cleaned up any unusual values, find the median bday and month. *Note: please make sure that your bday and month variables are numeric before doing statistics
+
+
+
+
+```{r}
+table(Class_1_Survey$bday) #check bday for unusual or missing values
+table(Class_1_Survey$bmonth) #check bmonth for unusual or missing values
+
+
+```
+b. describe what you will do with the unusual values in a comment before or immediately following the code that does it, and
+There are 2 ways to handel this 1. remove the unusual values or 2. change them to NA.
+
+```{r}
+# check for unusual or missing values
+table(Class_1_Survey$bday, useNA="ifany") 
+table(Class_1_Survey$bmonth, useNA="ifany")
+
+# b. Handle unusual values:
+# Two options: (1) remove them, or (2) set them to NA.
+# I will keep the data but replace unusual entries with NA for easier handling.
+
+# clean bday (keep only 1–31)
+bday_char <- as.character(Class_1_Survey$bday)
+bday_num  <- suppressWarnings(as.integer(gsub("[^0-9]", "", bday_char)))
+bday_num[!(bday_num %in% 1:31)] <- NA
+Class_1_Survey$bday <- bday_num
+
+# clean bmonth (keep only 1–12)
+bmonth_char <- as.character(Class_1_Survey$bmonth)
+bmonth_num  <- suppressWarnings(as.integer(gsub("[^0-9]", "", bmonth_char)))
+bmonth_num[!(bmonth_num %in% 1:12)] <- NA
+Class_1_Survey$bmonth <- bmonth_num
+
+# check cleaned values
+table(Class_1_Survey$bday, useNA="ifany")
+table(Class_1_Survey$bmonth, useNA="ifany")
+
+# find medians
+median(Class_1_Survey$bday, na.rm=TRUE)
+median(Class_1_Survey$bmonth, na.rm=TRUE)
+
+```
+6. a. Create a new variable called bseason that gives the season according to Northern Meteorological season in which respondents were born (winter = 12/1 to 2/29, spring = 3/1 to 5/31, summer = 6/1 to 8/31, fall = 9/1 to 11/30). b. Using the table function, print a table of Seasons in the columns and bmonths in the rows that allows you to check that the coding is correct c. Sum the columns using the addmargins function to answer the question of how many classmates were born in each season? Include your answer in the code.
+
+
+
+
+```{r}
+# a. Create bseason variable
+Class_1_Survey$bseason <- with(Class_1_Survey, ifelse(
+  is.na(bmonth) | is.na(bday), NA,
+  ifelse(bmonth %in% c(12, 1, 2), "winter",
+  ifelse(bmonth %in% c(3, 4, 5), "spring",
+  ifelse(bmonth %in% c(6, 7, 8), "summer",
+  ifelse(bmonth %in% c(9, 10, 11), "fall", NA))))
+))
+
+# b. Table of Seasons by bmonths to check coding
+table(Class_1_Survey$bseason, Class_1_Survey$bmonth, useNA="ifany")
+# c. Sum the columns to see how many classmates were born in each season
+addmargins(table(Class_1_Survey$bseason, useNA="ifany"))
+# There are 8 classmates born in winter, 7 in spring, 8 in summer, and 6 in fall.
+```
+
+
+
+7. Pick your favorite variable or variables to analyze, come up with a question you want to answer with that variable or variables, generate the code, and provide an answer to your question. Describe what you did using comments (i.e. #’s).
+ #Class distribution of R experience levels (1=None, 5=Advanced)
+ #What is the class disstributon of r experience levels in our class?
+
+```{r}
+## Analyze R experience (1=None, 5=Advanced)
+
+# 1. Confirm variable names
+names(Class_1_Survey)
+
+# 2. Recode responses: extract the numeric part (1–5)
+Class_1_Survey$R_exp_num <- as.numeric(stringr::str_extract(
+  as.character(Class_1_Survey$R_exp), "[1-5]"
+))
+
+# 3. Frequency table
+table(Class_1_Survey$R_exp_num)
+
+# 4. Bar plot
+barplot(table(Class_1_Survey$R_exp_num),
+        main = "Class Distribution: R Experience Levels",
+        xlab = "R Experience (1=None, 5=Advanced)",
+        ylab = "Number of Students",
+        col  = c("red", "orange", "yellow", "lightgreen", "blue"))
+
+#End 
+
+```
+
