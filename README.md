@@ -24,4 +24,5 @@ The goal of this project is to practice working with real-world data in R, focus
 ## Author
 - **Name:** Ewnet Azerefegne  
 - **Course:** Advanced Data Analyisis 
-- **Date:** 2025-08-28  
+- **Date:** 09-2025  
+
